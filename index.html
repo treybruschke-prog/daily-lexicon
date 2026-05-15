@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="description" content="The Daily Lexicon — expand your vocabulary one word at a time">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daily Lexicon">
+<title>The Daily Lexicon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1929;
+    --surface2: #242338;
+    --accent: #e8c547;
+    --accent2: #7c6af0;
+    --text: #fffffe;
+    --text-muted: #a7a9be;
+    --text-dim: #6b6d88;
+    --border: rgba(255,255,255,0.08);
+    --correct: #4caf82;
+    --wrong: #e05c6a;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(124,106,240,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(232,197,71,0.06) 0%, transparent 50%);
+  }
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 0 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .streak-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(232,197,71,0.12);
+    border: 1px solid rgba(232,197,71,0.25);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .streak-fire { font-size: 16px; }
+  .nav-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .nav-btn.active { color: var(--accent); border-color: rgba(232,197,71,0.4); }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: var(--surface);
+    border-radius: 100px;
+    height: 6px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 100px;
+    transition: width 0.5s ease;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-align: right;
+    margin-bottom: 28px;
+  }
+
+  /* WORD CARD */
+  .word-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 36px 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .word-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(124,106,240,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .word-number {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+  .word-main {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.1;
+    margin-bottom: 10px;
+    letter-spacing: -1px;
+  }
+  .word-phonetic {
+    font-size: 15px;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 6px;
+  }
+  .word-type {
+    display: inline-block;
+    background: rgba(124,106,240,0.15);
+    border: 1px solid rgba(124,106,240,0.3);
+    color: #a99ef7;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-top: 8px;
+  }
+  .word-sentence {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    font-style: italic;
+  }
+  .word-sentence strong {
+    color: var(--accent);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  /* CHOICES */
+  .choices-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .choice-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    text-align: left;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: rgba(124,106,240,0.5);
+    background: var(--surface2);
+  }
+  .choice-btn:disabled { cursor: default; }
+  .choice-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+  }
+  .choice-btn.correct {
+    border-color: var(--correct);
+    background: rgba(76,175,130,0.1);
+  }
+  .choice-btn.correct .choice-letter {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+  }
+  .choice-btn.wrong {
+    border-color: var(--wrong);
+    background: rgba(224,92,106,0.1);
+  }
+  .choice-btn.wrong .choice-letter {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: #fff;
+  }
+  .choice-btn.reveal-correct {
+    border-color: var(--correct);
+    background: rgba(76,175,130,0.06);
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    display: none;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    animation: fadeIn 0.3s ease;
+  }
+  .feedback.correct-fb {
+    display: block;
+    background: rgba(76,175,130,0.1);
+    border: 1px solid rgba(76,175,130,0.3);
+    color: #7de0b5;
+  }
+  .feedback.wrong-fb {
+    display: block;
+    background: rgba(224,92,106,0.1);
+    border: 1px solid rgba(224,92,106,0.3);
+    color: #f09aa2;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  /* NEXT BUTTON */
+  .next-btn {
+    width: 100%;
+    padding: 17px;
+    background: var(--accent);
+    color: #0f0e17;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+    letter-spacing: 0.2px;
+  }
+  .next-btn:hover { background: #f0d050; transform: translateY(-1px); }
+  .next-btn.visible { display: block; animation: fadeIn 0.3s ease; }
+
+  /* SCORE BAR */
+  .score-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .score-card {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .score-card-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .score-card-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+  }
+
+  /* RESULTS SCREEN */
+  .results-screen {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+    animation: fadeIn 0.4s ease;
+  }
+  .results-screen.visible { display: block; }
+  .results-trophy {
+    font-size: 64px;
+    margin-bottom: 16px;
+  }
+  .results-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .results-subtitle {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .share-btn {
+    width: 100%;
+    padding: 17px;
+    background: var(--accent2);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 12px;
+  }
+  .share-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .word-review {
+    margin-top: 32px;
+    text-align: left;
+  }
+  .word-review h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    margin-bottom: 16px;
+    color: var(--text-muted);
+  }
+  .review-word {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .review-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .review-icon.c { background: rgba(76,175,130,0.15); }
+  .review-icon.w { background: rgba(224,92,106,0.15); }
+  .review-word-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .review-word-def {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* PACKS SCREEN */
+  .packs-screen { display: none; animation: fadeIn 0.3s ease; }
+  .packs-screen.visible { display: block; }
+  .packs-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .packs-sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+  .packs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .pack-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .pack-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .pack-card.free::before { background: var(--correct); }
+  .pack-card.paid::before { background: var(--accent); }
+  .pack-card:hover { border-color: rgba(255,255,255,0.18); transform: translateY(-2px); }
+  .pack-emoji { font-size: 28px; margin-bottom: 12px; }
+  .pack-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .pack-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .pack-price {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 100px;
+    display: inline-block;
+  }
+  .pack-price.free-tag { background: rgba(76,175,130,0.15); color: var(--correct); }
+  .pack-price.paid-tag { background: rgba(232,197,71,0.15); color: var(--accent); }
+  .pack-price.pro-tag { background: rgba(124,106,240,0.15); color: #a99ef7; }
+
+  /* STATS SCREEN */
+  .stats-screen { display: none; animation: fadeIn 0.3s ease; }
+  .stats-screen.visible { display: block; }
+  .stats-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-big {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .stat-big-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-big-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 6px;
+  }
+  .streak-calendar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 12px;
+  }
+  .cal-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background: var(--surface2);
+  }
+  .cal-day.played { background: var(--accent2); }
+  .cal-day.today { background: var(--accent); }
+
+  /* AD PLACEHOLDER */
+  .ad-slot {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+
+  /* COUNTDOWN */
+  .countdown {
+    text-align: center;
+    padding: 20px;
+    margin-bottom: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .countdown-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+  .countdown-time {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 4px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: transform 0.3s ease;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 500px) {
+    .word-main { font-size: 32px; }
+    .packs-grid { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: repeat(3, 1fr); }
+    header { flex-wrap: wrap; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="container">
+
+  <header>
+    <div class="logo">The Daily <span>Lexicon</span></div>
+    <div class="header-right">
+      <div class="streak-badge"><span class="streak-fire">🔥</span><span id="streakCount">0</span> day streak</div>
+      <button class="nav-btn active" onclick="showScreen('game')" id="btn-game">Play</button>
+      <button class="nav-btn" onclick="showScreen('packs')" id="btn-packs">Packs</button>
+      <button class="nav-btn" onclick="showScreen('stats')" id="btn-stats">Stats</button>
+    </div>
+  </header>
+
+  <!-- GAME SCREEN -->
+  <div id="screen-game">
+    <div class="score-row">
+      <div class="score-card">
+        <div class="score-card-val" id="scoreVal">0</div>
+        <div class="score-card-label">Score</div>
+      </div>
+      <div class="score-card">
+        <div class="score-card-val" id="correctVal">0</div>
+        <div class="score-card-label">Correct</div>
+      </div>
+      <div class="score-card">
+        <div class="score-card-val" id="bestVal">0</div>
+        <div class="score-card-label">Best Score</div>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">Word 1 of 5</div>
+
+    <!-- AD SLOT (top) -->
+    <div class="ad-slot">Advertisement — upgrade to Pro to remove ads</div>
+
+    <div id="wordCard" class="word-card">
+      <div class="word-number" id="wordNumber">Word 1 of 5</div>
+      <div class="word-main" id="wordMain">—</div>
+      <div class="word-phonetic" id="wordPhonetic"></div>
+      <div class="word-type" id="wordType"></div>
+      <div class="word-sentence" id="wordSentence"></div>
+    </div>
+
+    <div class="choices-label">What does this word mean?</div>
+    <div class="choices" id="choicesContainer"></div>
+
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextWord()">Next Word →</button>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="screen-results" class="results-screen">
+    <div class="results-trophy" id="resultsTrophy">🏆</div>
+    <div class="results-title" id="resultsTitle">Well done!</div>
+    <div class="results-subtitle" id="resultsSubtitle"></div>
+    <div class="results-grid" id="resultsGrid">
+      <div class="score-card">
+        <div class="score-card-val" id="r-score">0</div>
+        <div class="score-card-label">Score</div>
+      </div>
+      <div class="score-card">
+        <div class="score-card-val" id="r-correct">0</div>
+        <div class="score-card-label">Correct</div>
+      </div>
+      <div class="score-card">
+        <div class="score-card-val" id="r-streak">0</div>
+        <div class="score-card-label">Streak</div>
+      </div>
+    </div>
+    <button class="share-btn" onclick="shareResult()">📤 Share My Score</button>
+    <div class="countdown">
+      <div class="countdown-label">Next puzzle in</div>
+      <div class="countdown-time" id="countdownTimer">—</div>
+    </div>
+    <div class="word-review" id="wordReview">
+      <h3>Today's Words — Review</h3>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+  <!-- PACKS SCREEN -->
+  <div id="screen-packs" class="packs-screen">
+    <div class="packs-title">Word Packs</div>
+    <div class="packs-sub">Unlock themed vocabulary sets for specific goals. Each pack replaces the daily word pool with curated words for that topic.</div>
+    <div class="packs-grid">
+      <div class="pack-card free">
+        <div class="pack-emoji">📖</div>
+        <div class="pack-name">Daily Lexicon</div>
+        <div class="pack-desc">Sophisticated everyday vocabulary. The default experience.</div>
+        <span class="pack-price free-tag">Free</span>
+      </div>
+      <div class="pack-card paid">
+        <div class="pack-emoji">🎓</div>
+        <div class="pack-name">SAT / GRE Prep</div>
+        <div class="pack-desc">High-frequency exam vocabulary to boost your test scores.</div>
+        <span class="pack-price paid-tag">$0.99</span>
+      </div>
+      <div class="pack-card paid">
+        <div class="pack-emoji">💼</div>
+        <div class="pack-name">Business & Finance</div>
+        <div class="pack-desc">Corporate, economic, and boardroom vocabulary.</div>
+        <span class="pack-price paid-tag">$0.99</span>
+      </div>
+      <div class="pack-card paid">
+        <div class="pack-emoji">🤝</div>
+        <div class="pack-name">Interview Prep</div>
+        <div class="pack-desc">Words that make you sound sharp and confident in interviews.</div>
+        <span class="pack-price paid-tag">$0.99</span>
+      </div>
+      <div class="pack-card paid">
+        <div class="pack-emoji">🔥</div>
+        <div class="pack-name">Slang & Pop Culture</div>
+        <div class="pack-desc">Modern slang, internet language, and cultural vocabulary.</div>
+        <span class="pack-price paid-tag">$0.99</span>
+      </div>
+      <div class="pack-card paid">
+        <div class="pack-emoji">📚</div>
+        <div class="pack-name">Classic Literature</div>
+        <div class="pack-desc">Words from Shakespeare, Austen, Dickens & more.</div>
+        <span class="pack-price paid-tag">$0.99</span>
+      </div>
+      <div class="pack-card paid">
+        <div class="pack-emoji">🌍</div>
+        <div class="pack-name">ESL Essentials</div>
+        <div class="pack-desc">Commonly misunderstood English words for non-native speakers.</div>
+        <span class="pack-price paid-tag">$0.99</span>
+      </div>
+      <div class="pack-card paid">
+        <div class="pack-emoji">⭐</div>
+        <div class="pack-name">Pro — All Packs</div>
+        <div class="pack-desc">Every pack, no ads, full stats history, and early access to new packs.</div>
+        <span class="pack-price pro-tag">$2.99/mo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS SCREEN -->
+  <div id="screen-stats" class="stats-screen">
+    <div class="stats-title">Your Stats</div>
+    <div class="stats-grid">
+      <div class="stat-big">
+        <div class="stat-big-num" id="stat-streak">0</div>
+        <div class="stat-big-label">Day Streak</div>
+      </div>
+      <div class="stat-big">
+        <div class="stat-big-num" id="stat-played">0</div>
+        <div class="stat-big-label">Days Played</div>
+      </div>
+      <div class="stat-big">
+        <div class="stat-big-num" id="stat-accuracy">0%</div>
+        <div class="stat-big-label">Accuracy</div>
+      </div>
+      <div class="stat-big">
+        <div class="stat-big-num" id="stat-best">0</div>
+        <div class="stat-big-label">Best Score</div>
+      </div>
+    </div>
+    <div class="streak-calendar">
+      <div class="cal-title">Last 28 Days</div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="ad-slot">Advertisement — upgrade to Pro to remove ads</div>
+  </div>
+
+</div><!-- /container -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── WORD BANK ──────────────────────────────────────────────────────────────
+const WORD_BANK = [
+  {
+    word: "Ephemeral", phonetic: "/ɪˈfem.ər.əl/", type: "adjective",
+    definition: "Lasting for only a short time; transitory",
+    sentence: "The ephemeral beauty of cherry blossoms makes each spring feel precious.",
+    choices: [
+      "Lasting for only a short time; transitory",
+      "Relating to spiritual or religious matters",
+      "Extremely large or vast in scale",
+      "Done with great care and precision"
+    ]
+  },
+  {
+    word: "Sanguine", phonetic: "/ˈsæŋ.ɡwɪn/", type: "adjective",
+    definition: "Optimistic, especially in a difficult situation",
+    sentence: "Despite the setbacks, she remained sanguine about the project's chances of success.",
+    choices: [
+      "Deeply pessimistic and withdrawn",
+      "Optimistic, especially in a difficult situation",
+      "Relating to blood or a blood-red color",
+      "Overly cautious and hesitant"
+    ]
+  },
+  {
+    word: "Laconic", phonetic: "/ləˈkɒn.ɪk/", type: "adjective",
+    definition: "Using very few words; brief and concise",
+    sentence: "His laconic reply — just 'Fine' — told her everything she needed to know.",
+    choices: [
+      "Using very few words; brief and concise",
+      "Speaking at great length on many topics",
+      "Relating to ancient Greek culture",
+      "Lacking in confidence or assertiveness"
+    ]
+  },
+  {
+    word: "Equanimity", phonetic: "/ˌek.wəˈnɪm.ɪ.ti/", type: "noun",
+    definition: "Calmness and composure, especially in a difficult situation",
+    sentence: "She accepted the bad news with remarkable equanimity, already thinking about solutions.",
+    choices: [
+      "A strong feeling of anxiety or dread",
+      "The quality of being fair and impartial",
+      "Calmness and composure, especially in a difficult situation",
+      "A tendency to overthink and worry"
+    ]
+  },
+  {
+    word: "Perspicacious", phonetic: "/ˌpɜː.spɪˈkeɪ.ʃəs/", type: "adjective",
+    definition: "Having a ready insight; shrewd and wise",
+    sentence: "A perspicacious investor, he spotted the trend long before anyone else.",
+    choices: [
+      "Prone to making careless errors",
+      "Excessively proud of one's appearance",
+      "Having a ready insight; shrewd and wise",
+      "Reluctant to share opinions with others"
+    ]
+  },
+  {
+    word: "Mellifluous", phonetic: "/məˈlɪf.lu.əs/", type: "adjective",
+    definition: "Sweet or musical; pleasant to hear",
+    sentence: "The cellist's mellifluous tone filled the concert hall with warmth.",
+    choices: [
+      "Harsh and grating to the ears",
+      "Sweet or musical; pleasant to hear",
+      "Relating to the production of honey",
+      "Overly sentimental or emotional"
+    ]
+  },
+  {
+    word: "Sycophant", phonetic: "/ˈsɪk.ə.fænt/", type: "noun",
+    definition: "A person who flatters others to gain favor; a flatterer",
+    sentence: "The CEO surrounded himself with sycophants who never challenged his decisions.",
+    choices: [
+      "A trusted advisor in a royal court",
+      "A person who flatters others to gain favor; a flatterer",
+      "Someone known for great generosity",
+      "A skilled negotiator in business deals"
+    ]
+  },
+  {
+    word: "Loquacious", phonetic: "/ləˈkweɪ.ʃəs/", type: "adjective",
+    definition: "Tending to talk a great deal; talkative",
+    sentence: "The loquacious host kept the dinner party energized for hours.",
+    choices: [
+      "Stubbornly silent and withdrawn",
+      "Known for elegant and refined manners",
+      "Tending to talk a great deal; talkative",
+      "Prone to exaggerating stories"
+    ]
+  },
+  {
+    word: "Inscrutable", phonetic: "/ɪnˈskruː.tə.bəl/", type: "adjective",
+    definition: "Impossible to understand or interpret; mysterious",
+    sentence: "His inscrutable expression gave nothing away during the negotiation.",
+    choices: [
+      "Impossible to understand or interpret; mysterious",
+      "Incredibly detailed and thorough",
+      "Easily read and understood by all",
+      "Relating to careful scientific study"
+    ]
+  },
+  {
+    word: "Propitious", phonetic: "/prəˈpɪʃ.əs/", type: "adjective",
+    definition: "Giving or indicating a good chance of success; favorable",
+    sentence: "The clear skies and calm seas were propitious signs for the voyage ahead.",
+    choices: [
+      "Threatening or suggesting danger",
+      "Giving or indicating a good chance of success; favorable",
+      "Relating to religious prophecy",
+      "Unnecessarily complicated or elaborate"
+    ]
+  },
+  {
+    word: "Obfuscate", phonetic: "/ˈɒb.fʌs.keɪt/", type: "verb",
+    definition: "To make unclear or confusing; to obscure",
+    sentence: "The politician's long speech seemed designed to obfuscate rather than explain.",
+    choices: [
+      "To make unclear or confusing; to obscure",
+      "To celebrate an achievement publicly",
+      "To simplify a complex idea",
+      "To study something in great detail"
+    ]
+  },
+  {
+    word: "Veracious", phonetic: "/vəˈreɪ.ʃəs/", type: "adjective",
+    definition: "Truthful; habitually speaking the truth",
+    sentence: "Known as a veracious reporter, her stories were always thoroughly verified.",
+    choices: [
+      "Extremely hungry or greedy",
+      "Prone to dramatic exaggerations",
+      "Truthful; habitually speaking the truth",
+      "Relating to matters of great importance"
+    ]
+  },
+  {
+    word: "Cogent", phonetic: "/ˈkəʊ.dʒənt/", type: "adjective",
+    definition: "Clear, logical, and convincing",
+    sentence: "She made a cogent argument that swayed even the most skeptical board members.",
+    choices: [
+      "Unnecessarily complex and hard to follow",
+      "Clear, logical, and convincing",
+      "Based on emotion rather than reason",
+      "Relating to ancient philosophical texts"
+    ]
+  },
+  {
+    word: "Disparate", phonetic: "/ˈdɪs.pər.ət/", type: "adjective",
+    definition: "Essentially different in kind; not allowing comparison",
+    sentence: "The team brought together disparate skills that made them uniquely effective.",
+    choices: [
+      "Essentially different in kind; not allowing comparison",
+      "Similar in almost every way",
+      "Widely distributed across a large area",
+      "Unfair or biased in judgment"
+    ]
+  },
+  {
+    word: "Magnanimous", phonetic: "/mæɡˈnæn.ɪ.məs/", type: "adjective",
+    definition: "Generous or forgiving, especially toward a rival",
+    sentence: "In a magnanimous gesture, the winner praised his opponent's effort.",
+    choices: [
+      "Excessively proud of personal achievements",
+      "Generous or forgiving, especially toward a rival",
+      "Extremely large in physical size",
+      "Reluctant to forgive past wrongs"
+    ]
+  },
+  {
+    word: "Tenacious", phonetic: "/təˈneɪ.ʃəs/", type: "adjective",
+    definition: "Holding firm to a purpose; persistent and determined",
+    sentence: "Her tenacious pursuit of the story finally led to the breakthrough.",
+    choices: [
+      "Quick to abandon plans when challenged",
+      "Holding firm to a purpose; persistent and determined",
+      "Relating to the tendons of the body",
+      "Overly cautious and risk-averse"
+    ]
+  },
+  {
+    word: "Ruminate", phonetic: "/ˈruː.mɪ.neɪt/", type: "verb",
+    definition: "To think deeply about something over a long period",
+    sentence: "He spent the evening ruminating on the difficult decision before him.",
+    choices: [
+      "To speak loudly and with great passion",
+      "To think deeply about something over a long period",
+      "To search for something that is lost",
+      "To eat quickly without tasting food"
+    ]
+  },
+  {
+    word: "Pernicious", phonetic: "/pəˈnɪʃ.əs/", type: "adjective",
+    definition: "Having a harmful effect, especially subtly",
+    sentence: "The pernicious influence of misinformation spread slowly through the community.",
+    choices: [
+      "Having a harmful effect, especially subtly",
+      "Extremely precise and accurate",
+      "Beneficial in an unexpected way",
+      "Relating to ancient Persian culture"
+    ]
+  },
+  {
+    word: "Prudent", phonetic: "/ˈpruː.dənt/", type: "adjective",
+    definition: "Acting with care and thought for the future; wise",
+    sentence: "It was prudent to save three months of expenses before quitting her job.",
+    choices: [
+      "Acting recklessly without considering consequences",
+      "Strict and unforgiving in moral standards",
+      "Acting with care and thought for the future; wise",
+      "Relating to legal or court matters"
+    ]
+  },
+  {
+    word: "Eloquent", phonetic: "/ˈel.ə.kwənt/", type: "adjective",
+    definition: "Fluent and persuasive in speaking or writing",
+    sentence: "His eloquent speech moved the audience to a standing ovation.",
+    choices: [
+      "Speaking in a loud but unclear manner",
+      "Fluent and persuasive in speaking or writing",
+      "Overly formal and difficult to understand",
+      "Reluctant to speak in public settings"
+    ]
+  }
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let state = {
+  currentWordIndex: 0,
+  todaysWords: [],
+  score: 0,
+  correct: 0,
+  answered: false,
+  results: [],
+  streak: 0,
+  daysPlayed: 0,
+  totalCorrect: 0,
+  totalAnswered: 0,
+  bestScore: 0,
+  lastPlayed: null,
+  playedDays: []
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('dailyLexicon_v1');
+    if (saved) Object.assign(state, JSON.parse(saved));
+  } catch(e) {}
+}
+
+function saveState() {
+  try { localStorage.setItem('dailyLexicon_v1', JSON.stringify(state)); } catch(e) {}
+}
+
+function getTodayKey() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function getDailyWords() {
+  // Seed shuffle based on date so everyone gets same words each day
+  const today = getTodayKey();
+  const seed = today.split('-').reduce((a,b) => a + parseInt(b), 0);
+  const shuffled = [...WORD_BANK];
+  let s = seed;
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    s = (s * 9301 + 49297) % 233280;
+    const j = Math.floor((s / 233280) * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled.slice(0, 5);
+}
+
+function alreadyPlayedToday() {
+  return state.lastPlayed === getTodayKey();
+}
+
+// ── SCREEN NAVIGATION ──────────────────────────────────────────────────────
+function showScreen(name) {
+  ['game','results','packs','stats'].forEach(s => {
+    const el = document.getElementById('screen-' + s);
+    if (el) el.style.display = 'none';
+    if (el && el.classList) { el.classList.remove('visible'); }
+  });
+  ['btn-game','btn-packs','btn-stats'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.classList.remove('active');
+  });
+
+  const target = document.getElementById('screen-' + name);
+  if (target) {
+    target.style.display = 'block';
+    target.classList.add('visible');
+  }
+
+  if (name === 'game' || name === 'results') {
+    const gb = document.getElementById('btn-game');
+    if (gb) gb.classList.add('active');
+  } else {
+    const nb = document.getElementById('btn-' + name);
+    if (nb) nb.classList.add('active');
+  }
+
+  if (name === 'stats') renderStats();
+}
+
+// ── GAME LOGIC ─────────────────────────────────────────────────────────────
+function initGame() {
+  loadState();
+
+  // Update streak
+  const today = getTodayKey();
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+  if (state.lastPlayed && state.lastPlayed !== today && state.lastPlayed !== yesterday) {
+    state.streak = 0;
+  }
+
+  state.todaysWords = getDailyWords();
+  document.getElementById('streakCount').textContent = state.streak;
+  document.getElementById('bestVal').textContent = state.bestScore;
+
+  if (alreadyPlayedToday()) {
+    showResults();
+    return;
+  }
+
+  state.currentWordIndex = 0;
+  state.score = 0;
+  state.correct = 0;
+  state.results = [];
+  renderWord();
+  showScreen('game');
+}
+
+function renderWord() {
+  const word = state.todaysWords[state.currentWordIndex];
+  const idx = state.currentWordIndex;
+  const total = state.todaysWords.length;
+
+  document.getElementById('progressBar').style.width = ((idx / total) * 100) + '%';
+  document.getElementById('progressLabel').textContent = `Word ${idx + 1} of ${total}`;
+  document.getElementById('wordNumber').textContent = `Word ${idx + 1} of ${total}`;
+  document.getElementById('wordMain').textContent = word.word;
+  document.getElementById('wordPhonetic').textContent = word.phonetic;
+  document.getElementById('wordType').textContent = word.type;
+  document.getElementById('scoreVal').textContent = state.score;
+  document.getElementById('correctVal').textContent = state.correct;
+
+  // Highlight word in sentence
+  const highlighted = word.sentence.replace(
+    new RegExp(word.word, 'gi'),
+    match => `<strong>${match}</strong>`
+  );
+  document.getElementById('wordSentence').innerHTML = highlighted;
+
+  // Shuffle choices
+  const choices = [...word.choices];
+  let seed = word.word.length * 7 + state.currentWordIndex;
+  for (let i = choices.length - 1; i > 0; i--) {
+    seed = (seed * 9301 + 49297) % 233280;
+    const j = Math.floor((seed / 233280) * (i + 1));
+    [choices[i], choices[j]] = [choices[j], choices[i]];
+  }
+
+  const letters = ['A','B','C','D'];
+  const container = document.getElementById('choicesContainer');
+  container.innerHTML = '';
+  choices.forEach((choice, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-letter">${letters[i]}</span><span>${choice}</span>`;
+    btn.onclick = () => handleAnswer(choice, word.definition, btn, container);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.classList.remove('visible');
+  nextBtn.textContent = state.currentWordIndex < state.todaysWords.length - 1
+    ? 'Next Word →' : 'See Results →';
+
+  state.answered = false;
+}
+
+function handleAnswer(chosen, correct, clickedBtn, container) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const isCorrect = chosen === correct;
+  const feedback = document.getElementById('feedback');
+
+  // Style all buttons
+  Array.from(container.children).forEach(btn => {
+    btn.disabled = true;
+    const text = btn.querySelector('span:last-child').textContent;
+    if (text === correct) {
+      btn.classList.add(isCorrect ? 'correct' : 'reveal-correct');
+    }
+  });
+
+  if (isCorrect) {
+    clickedBtn.classList.add('correct');
+    const points = 100;
+    state.score += points;
+    state.correct++;
+    state.totalCorrect++;
+    feedback.className = 'feedback correct-fb';
+    feedback.textContent = `✓ Correct! +${points} points — "${state.todaysWords[state.currentWordIndex].word}" means ${correct.toLowerCase()}.`;
+  } else {
+    clickedBtn.classList.add('wrong');
+    feedback.className = 'feedback wrong-fb';
+    feedback.textContent = `✗ Not quite — "${state.todaysWords[state.currentWordIndex].word}" means: ${correct}`;
+  }
+
+  state.totalAnswered++;
+  state.results.push({ word: state.todaysWords[state.currentWordIndex], correct: isCorrect });
+  document.getElementById('nextBtn').classList.add('visible');
+}
+
+function nextWord() {
+  state.currentWordIndex++;
+  if (state.currentWordIndex >= state.todaysWords.length) {
+    finishGame();
+  } else {
+    renderWord();
+  }
+}
+
+function finishGame() {
+  const today = getTodayKey();
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+  if (state.lastPlayed === yesterday || !state.lastPlayed) {
+    state.streak++;
+  } else if (state.lastPlayed !== today) {
+    state.streak = 1;
+  }
+
+  state.lastPlayed = today;
+  state.daysPlayed++;
+  if (!state.playedDays) state.playedDays = [];
+  state.playedDays.push(today);
+  if (state.score > state.bestScore) state.bestScore = state.score;
+
+  document.getElementById('streakCount').textContent = state.streak;
+  saveState();
+  showResults();
+}
+
+function showResults() {
+  const score = state.score;
+  const correct = state.correct;
+  const total = state.todaysWords.length;
+
+  let trophy = '🏆', title = 'Brilliant!', subtitle = '';
+  if (correct === total) {
+    trophy = '🌟'; title = 'Perfect Score!';
+    subtitle = `You nailed all ${total} words! You're expanding your vocabulary beautifully.`;
+  } else if (correct >= 4) {
+    trophy = '🏆'; title = 'Excellent!';
+    subtitle = `${correct} out of ${total} correct. You clearly have a strong command of language.`;
+  } else if (correct >= 3) {
+    trophy = '👍'; title = 'Well Done!';
+    subtitle = `${correct} out of ${total} correct. Keep playing daily to sharpen your lexicon.`;
+  } else if (correct >= 2) {
+    trophy = '📖'; title = 'Keep Learning!';
+    subtitle = `${correct} out of ${total} correct. Every word you learn stays with you — come back tomorrow!`;
+  } else {
+    trophy = '💪'; title = 'Keep Going!';
+    subtitle = `${correct} out of ${total} today. The Daily Lexicon gets easier the more you play!`;
+  }
+
+  document.getElementById('resultsTrophy').textContent = trophy;
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsSubtitle').textContent = subtitle;
+  document.getElementById('r-score').textContent = score;
+  document.getElementById('r-correct').textContent = `${correct}/${total}`;
+  document.getElementById('r-streak').textContent = state.streak;
+
+  // Word review
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = '';
+  state.results.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'review-word';
+    div.innerHTML = `
+      <div class="review-icon ${r.correct ? 'c' : 'w'}">${r.correct ? '✓' : '✗'}</div>
+      <div>
+        <div class="review-word-name">${r.word.word} <span style="font-size:12px;color:var(--text-dim);font-family:'DM Sans',sans-serif;font-weight:400;">${r.word.type}</span></div>
+        <div class="review-word-def">${r.word.definition}</div>
+      </div>
+    `;
+    reviewList.appendChild(div);
+  });
+
+  startCountdown();
+  showScreen('results');
+}
+
+function startCountdown() {
+  function tick() {
+    const now = new Date();
+    const tomorrow = new Date(now);
+    tomorrow.setHours(24, 0, 0, 0);
+    const diff = tomorrow - now;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    document.getElementById('countdownTimer').textContent =
+      `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+function shareResult() {
+  const correct = state.correct;
+  const total = state.todaysWords.length;
+  const score = state.score;
+  const streak = state.streak;
+  const boxes = state.results.map(r => r.correct ? '🟨' : '⬛').join('');
+  const today = getTodayKey();
+  const text = `The Daily Lexicon — ${today}\n${boxes}\n${correct}/${total} correct • ${score} pts • 🔥 ${streak} day streak\n\nPlay at thedailylexicon.com`;
+  if (navigator.share) {
+    navigator.share({ text });
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('Score copied to clipboard!'));
+  } else {
+    showToast('Score: ' + correct + '/' + total + ' • ' + score + ' pts');
+  }
+}
+
+// ── STATS ──────────────────────────────────────────────────────────────────
+function renderStats() {
+  const accuracy = state.totalAnswered > 0
+    ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
+  document.getElementById('stat-streak').textContent = state.streak;
+  document.getElementById('stat-played').textContent = state.daysPlayed;
+  document.getElementById('stat-accuracy').textContent = accuracy + '%';
+  document.getElementById('stat-best').textContent = state.bestScore;
+
+  // Calendar
+  const calGrid = document.getElementById('calGrid');
+  calGrid.innerHTML = '';
+  const today = getTodayKey();
+  const playedSet = new Set(state.playedDays || []);
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000);
+    const key = d.toISOString().split('T')[0];
+    const div = document.createElement('div');
+    div.className = 'cal-day' + (key === today ? ' today' : (playedSet.has(key) ? ' played' : ''));
+    div.title = key;
+    calGrid.appendChild(div);
+  }
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── PWA SERVICE WORKER ─────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'lexicon-v1';
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/'])));
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+    });
+  `;
+  const blob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+initGame();
+</script>
+</body>
+</html>
